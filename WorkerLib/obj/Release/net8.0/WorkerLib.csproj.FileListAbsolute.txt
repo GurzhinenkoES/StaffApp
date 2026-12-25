@@ -1,0 +1,11 @@
+D:\РАБОТА\Практики\734_(24.12.2026) @WhitilyadRed\Keys 3\WorkerLib\bin\Release\net8.0\WorkerLib.deps.json
+D:\РАБОТА\Практики\734_(24.12.2026) @WhitilyadRed\Keys 3\WorkerLib\bin\Release\net8.0\WorkerLib.dll
+D:\РАБОТА\Практики\734_(24.12.2026) @WhitilyadRed\Keys 3\WorkerLib\bin\Release\net8.0\WorkerLib.pdb
+D:\РАБОТА\Практики\734_(24.12.2026) @WhitilyadRed\Keys 3\WorkerLib\obj\Release\net8.0\WorkerLib.GeneratedMSBuildEditorConfig.editorconfig
+D:\РАБОТА\Практики\734_(24.12.2026) @WhitilyadRed\Keys 3\WorkerLib\obj\Release\net8.0\WorkerLib.AssemblyInfoInputs.cache
+D:\РАБОТА\Практики\734_(24.12.2026) @WhitilyadRed\Keys 3\WorkerLib\obj\Release\net8.0\WorkerLib.AssemblyInfo.cs
+D:\РАБОТА\Практики\734_(24.12.2026) @WhitilyadRed\Keys 3\WorkerLib\obj\Release\net8.0\WorkerLib.csproj.CoreCompileInputs.cache
+D:\РАБОТА\Практики\734_(24.12.2026) @WhitilyadRed\Keys 3\WorkerLib\obj\Release\net8.0\WorkerLib.dll
+D:\РАБОТА\Практики\734_(24.12.2026) @WhitilyadRed\Keys 3\WorkerLib\obj\Release\net8.0\refint\WorkerLib.dll
+D:\РАБОТА\Практики\734_(24.12.2026) @WhitilyadRed\Keys 3\WorkerLib\obj\Release\net8.0\WorkerLib.pdb
+D:\РАБОТА\Практики\734_(24.12.2026) @WhitilyadRed\Keys 3\WorkerLib\obj\Release\net8.0\ref\WorkerLib.dll
