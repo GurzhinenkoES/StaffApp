@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>StaffApp</RootNamespace>
+    <AssemblyName>SportmasterStaff</AssemblyName>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Класс WORKER подключается из отдельного модуля -->
+    <ProjectReference Include="..\WorkerLib\WorkerLib.csproj" />
+  </ItemGroup>
+
+</Project>

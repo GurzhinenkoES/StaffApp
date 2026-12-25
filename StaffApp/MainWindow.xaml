@@ -1,0 +1,418 @@
+﻿<Window x:Class="StaffApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:StaffApp"
+        Title="Кадровый учёт — ООО «Спортмастер»"
+        Width="1280" Height="820" MinWidth="1080" MinHeight="680"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource Surface}"
+        FontFamily="Segoe UI" FontSize="13" Foreground="{StaticResource Ink}"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display"
+        PreviewKeyDown="Window_PreviewKeyDown">
+
+    <Window.Resources>
+        <local:YearsConverter x:Key="Years"/>
+        <local:MoneyConverter x:Key="Money"/>
+    </Window.Resources>
+
+    <DockPanel>
+
+        <!-- ============================ Шапка ============================ -->
+        <Border DockPanel.Dock="Top" Background="{StaticResource Ink}" Height="70">
+            <Grid Margin="28,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel VerticalAlignment="Center" Margin="0,0,56,0">
+                    <TextBlock Text="ООО «СПОРТМАСТЕР»" Foreground="#8697A3"
+                               FontFamily="{StaticResource Data}" FontSize="11" FontWeight="SemiBold"/>
+                    <TextBlock Text="Кадровый учёт магазина" Foreground="White"
+                               FontFamily="{StaticResource Display}" FontSize="23" Margin="0,1,0,0"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <RadioButton x:Name="TabStaff" Style="{StaticResource HeaderTab}" GroupName="View"
+                                 Content="Штат" IsChecked="True" Checked="Tab_Checked"
+                                 ToolTip="Список работников и карточка  (Ctrl+1)"/>
+                    <RadioButton x:Name="TabTrack" Style="{StaticResource HeaderTab}" GroupName="View"
+                                 Content="Стаж" Checked="Tab_Checked"
+                                 ToolTip="Поиск работников по стажу  (Ctrl+2)"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock x:Name="HeadCountText" Text="0" Foreground="White"
+                               FontFamily="{StaticResource Display}" FontSize="30" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="HeadCountLabel" Text="работников&#x0a;в штате" Foreground="#8697A3"
+                               FontSize="11.5" LineHeight="14" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid>
+
+            <!-- ============================ Вкладка «Штат» ============================ -->
+            <Grid x:Name="StaffView" Margin="24">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="370"/>
+                    <ColumnDefinition Width="20"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Карточка работника: добавление и изменение -->
+                <Border Style="{StaticResource Card}" Padding="26,22,26,20" VerticalAlignment="Stretch">
+                    <DockPanel>
+                    <!-- Подсказка по клавишам -->
+                    <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0"
+                            Padding="0,14,0,0" Margin="0,12,0,0">
+                        <Grid TextElement.FontSize="12" TextElement.Foreground="{StaticResource Muted}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="72"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="Enter" FontFamily="{StaticResource Data}" Foreground="{StaticResource Ink}" Margin="0,1"/>
+                            <TextBlock Grid.Column="1" Text="сохранить карточку" Margin="0,1"/>
+                            <TextBlock Grid.Row="1" Text="Esc" FontFamily="{StaticResource Data}" Foreground="{StaticResource Ink}" Margin="0,1"/>
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="очистить или отменить изменения" Margin="0,1"/>
+                            <TextBlock Grid.Row="2" Text="Delete" FontFamily="{StaticResource Data}" Foreground="{StaticResource Ink}" Margin="0,1"/>
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="удалить выбранного в таблице" Margin="0,1"/>
+                            <TextBlock Grid.Row="3" Text="Ctrl+1 / 2" FontFamily="{StaticResource Data}" Foreground="{StaticResource Ink}" Margin="0,1"/>
+                            <TextBlock Grid.Row="3" Grid.Column="1" Text="вкладки «Штат» и «Стаж»" Margin="0,1"/>
+                        </Grid>
+                    </Border>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                        <StackPanel>
+                            <Grid>
+                                <TextBlock x:Name="FormEyebrow" Style="{StaticResource Eyebrow}"
+                                           Text="НОВЫЙ РАБОТНИК" VerticalAlignment="Center"/>
+                                <Button x:Name="DeleteButton" Style="{StaticResource DangerTextButton}"
+                                        Content="Удалить из штата" HorizontalAlignment="Right"
+                                        Margin="0,-6,-10,-6" Visibility="Collapsed" Click="DeleteButton_Click"
+                                        ToolTip="Удалить выбранного работника  (Delete в таблице)"/>
+                            </Grid>
+                            <TextBlock x:Name="FormTitle" Style="{StaticResource CardTitle}"
+                                       Text="Добавление в штат" Margin="0,4,0,0"/>
+
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="Фамилия и инициалы"/>
+                            <TextBox x:Name="NameBox" Style="{StaticResource Field}" Tag="Например, Иванов И. И."
+                                     MaxLength="60" KeyDown="FormField_KeyDown"/>
+                            <TextBlock x:Name="NameError" Style="{StaticResource FieldError}"/>
+
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="Должность"/>
+                            <TextBox x:Name="PositionBox" Style="{StaticResource Field}" Tag="Выберите ниже или введите свою"
+                                     MaxLength="60" KeyDown="FormField_KeyDown"/>
+                            <TextBlock x:Name="PositionError" Style="{StaticResource FieldError}"/>
+                            <WrapPanel x:Name="PositionChips" Margin="0,8,0,0"/>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="14"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="Зарплата, ₽ в месяц"/>
+                                    <TextBox x:Name="SalaryBox" Style="{StaticResource Field}" Tag="52 000"
+                                             MaxLength="14" KeyDown="FormField_KeyDown"
+                                             PreviewTextInput="SalaryBox_PreviewTextInput"/>
+                                    <TextBlock x:Name="SalaryError" Style="{StaticResource FieldError}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="Год поступления"/>
+                                    <TextBox x:Name="YearBox" Style="{StaticResource Field}" Tag="2019"
+                                             MaxLength="4" KeyDown="FormField_KeyDown"
+                                             PreviewTextInput="DigitsOnly_PreviewTextInput"
+                                             TextChanged="YearBox_TextChanged"/>
+                                    <TextBlock x:Name="YearError" Style="{StaticResource FieldError}"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <TextBlock x:Name="ExperienceHint" Style="{StaticResource Hint}" Margin="0,10,0,0"
+                                       Text="Стаж посчитается по году поступления."/>
+
+                            <Grid Margin="0,18,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Button x:Name="SubmitButton" Style="{StaticResource PrimaryButton}"
+                                        Content="Добавить в штат" Click="SubmitButton_Click"
+                                        ToolTip="Enter в любом поле"/>
+                                <Button x:Name="CancelButton" Grid.Column="1" Style="{StaticResource SecondaryButton}"
+                                        Content="Очистить" Margin="10,0,0,0" Click="CancelButton_Click"
+                                        ToolTip="Esc"/>
+                            </Grid>
+                        </StackPanel>
+                    </ScrollViewer>
+                    </DockPanel>
+                </Border>
+
+                <!-- Правая колонка: таблица и журнал объектов -->
+                <Grid Grid.Column="2">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="20"/>
+                        <RowDefinition Height="190"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Style="{StaticResource Card}">
+                        <DockPanel>
+                            <Grid DockPanel.Dock="Top" Margin="24,18,20,14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource CardTitle}" Text="Штат магазина"/>
+                                    <TextBlock x:Name="StatusText" Style="{StaticResource Hint}" Margin="0,2,0,0"
+                                               Text="Выберите строку, чтобы изменить данные работника."/>
+                                </StackPanel>
+                                <TextBox x:Name="FilterBox" Grid.Column="1" Style="{StaticResource Field}" Width="240"
+                                         VerticalAlignment="Center" Tag="Поиск по фамилии"
+                                         TextChanged="FilterBox_TextChanged"/>
+                            </Grid>
+
+                            <Grid>
+                                <DataGrid x:Name="StaffGrid" Style="{StaticResource StaffGrid}" Margin="10,0,10,8"
+                                          SelectionChanged="StaffGrid_SelectionChanged"
+                                          PreviewKeyDown="StaffGrid_PreviewKeyDown">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="ФАМИЛИЯ И ИНИЦИАЛЫ" Width="2*"
+                                                            Binding="{Binding FullName}"
+                                                            ElementStyle="{StaticResource CellName}"/>
+                                        <DataGridTextColumn Header="ДОЛЖНОСТЬ" Width="2.5*"
+                                                            Binding="{Binding Position}"
+                                                            ElementStyle="{StaticResource CellText}"/>
+                                        <DataGridTextColumn Header="ЗАРПЛАТА" Width="1.1*"
+                                                            Binding="{Binding Salary, Converter={StaticResource Money}}"
+                                                            HeaderStyle="{StaticResource GridHeaderRight}"
+                                                            ElementStyle="{StaticResource CellNumber}"/>
+                                        <DataGridTextColumn Header="ПОСТУПИЛ" Width="0.9*"
+                                                            Binding="{Binding HireYear}"
+                                                            HeaderStyle="{StaticResource GridHeaderRight}"
+                                                            ElementStyle="{StaticResource CellNumber}"/>
+                                        <DataGridTextColumn Header="СТАЖ" Width="0.9*"
+                                                            Binding="{Binding Experience, Converter={StaticResource Years}}"
+                                                            HeaderStyle="{StaticResource GridHeaderRight}"
+                                                            ElementStyle="{StaticResource CellNumber}"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+
+                                <!-- Пустой список -->
+                                <StackPanel x:Name="EmptyState" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                            MaxWidth="380" Visibility="Collapsed">
+                                    <TextBlock x:Name="EmptyTitle" Text="В штате пока никого нет"
+                                               FontFamily="{StaticResource Display}" FontSize="24"
+                                               HorizontalAlignment="Center"/>
+                                    <TextBlock x:Name="EmptyText" Style="{StaticResource Hint}" TextAlignment="Center"
+                                               Margin="0,6,0,16" FontSize="13.5"
+                                               Text="Заполните карточку слева или загрузите пример штата магазина, чтобы сразу посмотреть поиск по стажу."/>
+                                    <Button x:Name="LoadSampleButton" Style="{StaticResource SecondaryButton}"
+                                            Content="Загрузить пример штата" HorizontalAlignment="Center"
+                                            Click="LoadSampleButton_Click"/>
+                                </StackPanel>
+                            </Grid>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Журнал объектов: конструкторы, деструктор, изменения -->
+                    <Border Grid.Row="2" Style="{StaticResource Card}" Padding="22,14,16,12">
+                        <DockPanel>
+                            <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Журнал объектов Worker" FontFamily="{StaticResource Display}"
+                                           FontSize="17" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="AliveText" Grid.Column="1" Style="{StaticResource Hint}"
+                                           Margin="14,2,0,0" VerticalAlignment="Center"/>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                    <Button Style="{StaticResource TextButton}" Content="Проверить конструкторы"
+                                            Click="DemoButton_Click"
+                                            ToolTip="Создаёт временные объекты разными конструкторами и отдаёт их сборщику мусора"/>
+                                    <Button Style="{StaticResource TextButton}" Content="Запустить сборщик мусора"
+                                            Click="GcButton_Click" Margin="4,0,0,0"
+                                            ToolTip="Объекты без ссылок будут уничтожены — сработает деструктор"/>
+                                </StackPanel>
+                            </Grid>
+                            <ScrollViewer x:Name="LogScroll" VerticalScrollBarVisibility="Auto" Focusable="False">
+                                <ItemsControl x:Name="LogList">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,1">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="64"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Time}" Foreground="{StaticResource Soft}"
+                                                           FontFamily="{StaticResource Mono}" FontSize="11.5"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding Text}" Foreground="{Binding Brush}"
+                                                           FontFamily="{StaticResource Mono}" FontSize="11.5"
+                                                           TextWrapping="Wrap"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </Grid>
+
+            <!-- ============================ Вкладка «Стаж» ============================ -->
+            <Grid x:Name="TrackView" Margin="24" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="20"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Запрос: стаж больше N лет -->
+                <Border Style="{StaticResource Card}" Padding="26,16">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Показать работников со стажем больше" VerticalAlignment="Center"
+                                   FontFamily="{StaticResource Display}" FontSize="25"/>
+
+                        <Border Grid.Column="1" Margin="16,0,12,0" CornerRadius="8" Background="{StaticResource Surface}"
+                                VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <Button Style="{StaticResource StepButton}" Content="−" Click="StepDown_Click"
+                                        ToolTip="На год меньше  (стрелка вниз)"/>
+                                <TextBox x:Name="YearsBox" Style="{StaticResource Field}" Width="76" Height="48"
+                                         Text="5" MaxLength="2" TextAlignment="Center" Padding="4,0"
+                                         FontFamily="{StaticResource Display}" FontSize="28"
+                                         Background="{StaticResource Panel}"
+                                         PreviewTextInput="DigitsOnly_PreviewTextInput"
+                                         PreviewKeyDown="YearsBox_PreviewKeyDown"
+                                         TextChanged="YearsBox_TextChanged"/>
+                                <Button Style="{StaticResource StepButton}" Content="+" Click="StepUp_Click"
+                                        ToolTip="На год больше  (стрелка вверх)"/>
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock x:Name="YearsWord" Grid.Column="2" Text="лет" VerticalAlignment="Center"
+                                   FontFamily="{StaticResource Display}" FontSize="25" Width="50"/>
+
+                        <Button Grid.Column="3" Style="{StaticResource PrimaryButton}" Content="Показать"
+                                Margin="18,0,0,0" Height="48" Padding="28,0" Click="ShowButton_Click"
+                                ToolTip="Enter"/>
+
+                        <TextBlock x:Name="YearsError" Grid.Column="4" Style="{StaticResource FieldError}"
+                                   VerticalAlignment="Center" Margin="18,0,0,0"/>
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="20"/>
+                        <ColumnDefinition Width="330"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Дорожки стажа -->
+                    <Border Style="{StaticResource Card}">
+                        <DockPanel>
+                            <Grid DockPanel.Dock="Top" Margin="24,18,24,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource CardTitle}" Text="Дистанция стажа"/>
+                                    <TextBlock Style="{StaticResource Hint}" Margin="0,2,0,0"
+                                               Text="Каждый работник — своя дорожка: чем больше стаж, тем дальше метка."/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom" Margin="0,0,0,2">
+                                    <Ellipse Width="12" Height="12" Fill="{StaticResource Infield}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="больше заданного" Style="{StaticResource Hint}" Margin="6,0,16,0"/>
+                                    <Ellipse Width="12" Height="12" Fill="White" Stroke="{StaticResource LineStrong}"
+                                             VerticalAlignment="Center"/>
+                                    <TextBlock Text="не больше" Style="{StaticResource Hint}" Margin="6,0,16,0"/>
+                                    <Rectangle Width="8" Height="14" VerticalAlignment="Center">
+                                        <Rectangle.Fill>
+                                            <DrawingBrush TileMode="Tile" Viewport="0,0,8,8" ViewportUnits="Absolute">
+                                                <DrawingBrush.Drawing>
+                                                    <GeometryDrawing Brush="{StaticResource Ink}"
+                                                                     Geometry="M0,0 H4 V4 H0 Z M4,4 H8 V8 H4 Z"/>
+                                                </DrawingBrush.Drawing>
+                                            </DrawingBrush>
+                                        </Rectangle.Fill>
+                                    </Rectangle>
+                                    <TextBlock Text="граница стажа" Style="{StaticResource Hint}" Margin="6,0,0,0"/>
+                                </StackPanel>
+                            </Grid>
+                            <Grid>
+                                <ScrollViewer x:Name="TrackScroll" VerticalScrollBarVisibility="Auto"
+                                              HorizontalScrollBarVisibility="Disabled" Focusable="False"
+                                              Margin="0,6,0,14" SizeChanged="TrackScroll_SizeChanged">
+                                    <Canvas x:Name="TrackCanvas" HorizontalAlignment="Left"/>
+                                </ScrollViewer>
+                                <TextBlock x:Name="TrackEmpty" Style="{StaticResource Hint}" FontSize="14"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
+                                           Visibility="Collapsed"
+                                           Text="Дорожки появятся, когда в штате будут работники.&#x0a;Добавьте их на вкладке «Штат»."/>
+                            </Grid>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Результат: фамилии работников -->
+                    <Border Grid.Column="2" Style="{StaticResource Card}" Padding="24,20,16,16">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Top" Margin="0,0,8,0">
+                                <TextBlock Style="{StaticResource Eyebrow}" Text="РЕЗУЛЬТАТ"/>
+                                <TextBlock x:Name="ResultTitle" FontFamily="{StaticResource Display}" FontSize="30"
+                                           TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                <TextBlock x:Name="ResultSubtitle" Style="{StaticResource Hint}" FontSize="13.5"
+                                           Margin="0,4,0,0"/>
+                            </StackPanel>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,16,0,0" Focusable="False">
+                                <ItemsControl x:Name="ResultList" Margin="0,0,8,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="0,10">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel>
+                                                        <TextBlock TextTrimming="CharacterEllipsis">
+                                                            <Run Text="{Binding Surname, Mode=OneWay}" FontFamily="{StaticResource Display}" FontSize="20"/>
+                                                            <Run Text="{Binding Initials, Mode=OneWay}" Foreground="{StaticResource Muted}" FontSize="13"/>
+                                                        </TextBlock>
+                                                        <TextBlock Text="{Binding Position}" Style="{StaticResource Hint}"
+                                                                   TextTrimming="CharacterEllipsis"/>
+                                                    </StackPanel>
+                                                    <Border Grid.Column="1" Background="{StaticResource InfieldSoft}" CornerRadius="5"
+                                                            Padding="9,3" VerticalAlignment="Center" Margin="10,0,0,0">
+                                                        <TextBlock Text="{Binding ExperienceText}" Foreground="{StaticResource Infield}"
+                                                                   FontFamily="{StaticResource Data}" FontSize="13.5" FontWeight="SemiBold"/>
+                                                    </Border>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Grid>
+    </DockPanel>
+</Window>
